@@ -1,0 +1,25 @@
+---
+import type { Locale } from "../../lib/types";
+import { messagesFor } from "../../i18n/config";
+import { site } from "../../lib/site";
+import Container from "../ui/Container.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+---
+
+<footer class="mt-16 border-t border-line py-8 text-center text-muted">
+  <Container>
+    <p>
+      {t.footer.credit}
+      {" "}
+      <a href={site.socials[1].href} class="text-primary underline"
+        >{site.name}</a
+      >
+    </p>
+  </Container>
+</footer>

@@ -1,0 +1,108 @@
+---
+import "../styles/global.css";
+import { messagesFor } from "../i18n/config";
+import { buildMetadata } from "../lib/metadata";
+import type { Locale } from "../lib/types";
+import SkipLink from "../components/ui/SkipLink.astro";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import { personJsonLd } from "../lib/jsonld";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  noindex?: boolean;
+  extraJsonLd?: Record<string, unknown>;
+}
+
+const {
+  locale,
+  title,
+  description,
+  canonicalPath,
+  noindex = false,
+  extraJsonLd,
+} = Astro.props;
+const t = messagesFor(locale);
+const meta = buildMetadata({
+  title,
+  description,
+  canonicalPath,
+  locale,
+  noindex,
+});
+const jsonLd = personJsonLd(locale);
+---
+
+<html lang={locale} dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={meta.description} />
+    <meta name="robots" content={meta.robots} />
+    <meta name="author" content="Leonardo Vergara" />
+    <link rel="canonical" href={meta.canonical} />
+    <link rel="alternate" hreflang="en" href={meta.hreflang.en} />
+    <link rel="alternate" hreflang="es" href={meta.hreflang.es} />
+    <link rel="alternate" hreflang="x-default" href={meta.hreflang.default} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.canonical} />
+    <meta property="og:image" content={meta.ogImage} />
+    <meta property="og:image:alt" content="Leonardo Vergara" />
+    <meta property="og:site_name" content="Leonardo Vergara" />
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta
+      property="og:locale:alternate"
+      content={locale === "es" ? "en_US" : "es_CO"}
+    />
+    <meta name="twitter:card" content={meta.twitterCard} />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={meta.ogImage} />
+    <meta name="theme-color" content="#6686c7" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{meta.title}</title>
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonLd)}
+    />
+    {
+      extraJsonLd && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(extraJsonLd)}
+        />
+      )
+    }
+    <script is:inline>
+      (function () {
+        try {
+          const stored = localStorage.getItem("theme");
+          const theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-surface text-ink">
+    <SkipLink label={t.skip.toContent} />
+    <Header locale={locale} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

@@ -1,0 +1,43 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import Heading from "../ui/Heading.astro";
+import SocialLinks from "../layout/SocialLinks.astro";
+import { messagesFor } from "../../i18n/config";
+import { site } from "../../lib/site";
+import { localePath } from "../../lib/locale";
+import { getLocalizedEntry } from "../../lib/content";
+import { loadPages } from "../../lib/collections";
+import type { Locale } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const contact = getLocalizedEntry(await loadPages(), "contact", locale);
+---
+
+<PageLayout
+  locale={locale}
+  title={`${t.contact.title} | Leonardo Vergara`}
+  description={contact?.description ?? t.contact.title}
+  canonicalPath={localePath(locale, "/contact")}
+>
+  <div class="py-12">
+    <Heading level={1}>{t.contact.title}</Heading>
+    {contact?.body && <p class="mt-4 max-w-2xl font-light">{contact.body}</p>}
+    <section class="mt-10">
+      <Heading level={2}>{t.contact.sendEmail}</Heading>
+      <p class="mt-4">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </section>
+    <section class="mt-10">
+      <Heading level={2}>{t.contact.findMe}</Heading>
+      <div class="mt-4">
+        <SocialLinks locale={locale} variant="contact" />
+      </div>
+    </section>
+  </div>
+</PageLayout>

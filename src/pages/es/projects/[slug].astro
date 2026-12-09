@@ -1,0 +1,20 @@
+---
+import ProjectDetailPage from "@/components/pages/ProjectDetailPage.astro";
+import { loadProjects } from "@/lib/collections";
+
+export async function getStaticPaths() {
+  const projects = await loadProjects();
+  const slugs = [
+    ...new Set(
+      projects
+        .filter((project) => !project.draft)
+        .map((project) => project.slug),
+    ),
+  ];
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<ProjectDetailPage locale="es" slug={slug!} />

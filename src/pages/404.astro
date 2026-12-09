@@ -1,0 +1,24 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+import { messagesFor } from "../i18n/config";
+import { localePath } from "../lib/locale";
+import type { Locale } from "../lib/types";
+
+const locale: Locale = Astro.url.pathname.startsWith("/es") ? "es" : "en";
+const t = messagesFor(locale);
+---
+
+<PageLayout
+  locale={locale}
+  title={`${t.notFound.title} | Leonardo Vergara`}
+  description={t.notFound.title}
+  canonicalPath={localePath(locale, "/404")}
+  noindex
+>
+  <div class="py-24 text-center">
+    <h1 class="font-display text-3xl">{t.notFound.title}</h1>
+    <p class="mt-6">
+      <a href={localePath(locale, "/")}>{t.notFound.home}</a>
+    </p>
+  </div>
+</PageLayout>

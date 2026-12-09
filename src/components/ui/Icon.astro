@@ -1,0 +1,15 @@
+---
+interface Props {
+  decorative?: boolean;
+  class?: string;
+}
+
+const { decorative = true, class: className = "" } = Astro.props;
+---
+
+<span
+  class:list={["inline-flex", className]}
+  aria-hidden={decorative ? "true" : undefined}
+>
+  <slot />
+</span>

@@ -1,0 +1,91 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import Heading from "../ui/Heading.astro";
+import ProjectCard from "../projects/ProjectCard.astro";
+import ResearchList from "../projects/ResearchList.astro";
+import { messagesFor } from "../../i18n/config";
+import { localePath } from "../../lib/locale";
+import { site } from "../../lib/site";
+import { getPublicProjects } from "../../lib/content";
+import { filterProjectsByTag, uniqueTags } from "../../lib/projects";
+import { loadProjects, loadResearch } from "../../lib/collections";
+import type { Locale } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const tag = Astro.url.searchParams.get("tag") ?? undefined;
+const all = getPublicProjects(await loadProjects(), locale);
+const projects = filterProjectsByTag(all, tag);
+const tags = uniqueTags(all);
+const research = getPublicProjects(await loadResearch(), locale);
+const indexPath = localePath(locale, "/projects");
+---
+
+<PageLayout
+  locale={locale}
+  title={`${t.projects.title} | Leonardo Vergara`}
+  description={t.projects.title}
+  canonicalPath={tag
+    ? `${indexPath}?tag=${encodeURIComponent(tag)}`
+    : indexPath}
+>
+  <div class="py-12">
+    <Heading level={1}>{t.projects.title}</Heading>
+    <nav class="mt-6" aria-label={t.projects.filterByTag}>
+      <ul class="flex flex-wrap gap-2">
+        <li>
+          <a
+            href={indexPath}
+            class:list={[
+              "rounded-sm px-3 py-1 no-underline",
+              !tag && "bg-cta text-on-cta",
+            ]}
+            aria-current={!tag ? "true" : undefined}
+          >
+            {t.projects.filterAll}
+          </a>
+        </li>
+        {
+          tags.map((item) => (
+            <li>
+              <a
+                href={`${indexPath}?tag=${encodeURIComponent(item)}`}
+                class:list={[
+                  "rounded-sm px-3 py-1 no-underline",
+                  tag === item && "bg-cta text-on-cta",
+                ]}
+                aria-current={tag === item ? "true" : undefined}
+              >
+                {item}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2">
+      {
+        projects.map((project, index) => (
+          <li>
+            <ProjectCard
+              project={project}
+              locale={locale}
+              usedEnglishFallback={project.locale !== locale}
+              eager={index < 2}
+            />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-6 text-right">
+      <a href={site.githubReposUrl} rel="noopener noreferrer">
+        {t.projects.moreOnGithub}
+      </a>
+    </p>
+    <ResearchList items={research} locale={locale} />
+  </div>
+</PageLayout>

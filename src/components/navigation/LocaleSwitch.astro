@@ -1,0 +1,29 @@
+---
+import { localePath } from "../../lib/locale";
+import { messagesFor } from "../../i18n/config";
+import type { Locale } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const other: Locale = locale === "en" ? "es" : "en";
+const current = Astro.url.pathname;
+const unprefixed =
+  current === "/es" || current.startsWith("/es/")
+    ? current === "/es"
+      ? "/"
+      : current.slice(3)
+    : current || "/";
+const href = localePath(other, unprefixed);
+const label = other === "en" ? t.locale.switchToEn : t.locale.switchToEs;
+---
+
+<a
+  href={href}
+  class="rounded-md px-2 py-1 text-sm underline-offset-4 hover:underline min-h-11 inline-flex items-center"
+>
+  {label}
+</a>

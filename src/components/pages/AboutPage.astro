@@ -1,0 +1,222 @@
+---
+import { Image } from "astro:assets";
+import PageLayout from "../../layouts/PageLayout.astro";
+import Heading from "../ui/Heading.astro";
+import Card from "../ui/Card.astro";
+import CvLinks from "../layout/CvLinks.astro";
+import { messagesFor } from "../../i18n/config";
+import { localePath } from "../../lib/locale";
+import { getCollection } from "astro:content";
+import { slugFromEntryId } from "../../lib/collections";
+import { getLocalizedEntry, getPublicByLocale } from "../../lib/content";
+import type { Locale } from "../../lib/types";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const pageEntries = (await getCollection("pages")).map((entry) => ({
+  slug: entry.data.id,
+  locale: entry.data.locale,
+  title: entry.data.title,
+  description: entry.data.description,
+  body: entry.body,
+}));
+const about = getLocalizedEntry(pageEntries, "about", locale);
+const education = getPublicByLocale(
+  (await getCollection("education")).map((entry) => ({
+    ...entry.data,
+    slug: slugFromEntryId(entry.id),
+    body: entry.body,
+  })),
+  locale,
+);
+const experience = getPublicByLocale(
+  (await getCollection("experience")).map((entry) => ({
+    ...entry.data,
+    slug: slugFromEntryId(entry.id),
+    body: entry.body,
+  })),
+  locale,
+);
+const skills = getPublicByLocale(
+  (await getCollection("skills")).map((entry) => ({
+    ...entry.data,
+    slug: slugFromEntryId(entry.id),
+  })),
+  locale,
+);
+const categories = [
+  "languages",
+  "web",
+  "database",
+  "mobile",
+  "devops",
+  "other",
+] as const;
+const orgLogos = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/images/org/*",
+  { eager: true },
+);
+const skillIcons = import.meta.glob<string>("../../assets/icons/skills/*.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+function orgLogo(name: string | undefined) {
+  if (!name) return undefined;
+  return Object.entries(orgLogos).find(([path]) =>
+    path.endsWith(`/${name}`),
+  )?.[1].default;
+}
+
+function skillIcon(name: string) {
+  return Object.entries(skillIcons).find(([path]) =>
+    path.endsWith(`/${name}`),
+  )?.[1];
+}
+---
+
+<PageLayout
+  locale={locale}
+  title={`${t.about.title} | Leonardo Vergara`}
+  description={about?.description ?? t.about.title}
+  canonicalPath={localePath(locale, "/about")}
+>
+  <div class="py-12">
+    <Heading level={1}>{t.about.title}</Heading>
+    {
+      about?.body && (
+        <div class="mt-6 max-w-3xl text-lg font-light whitespace-pre-line">
+          {about.body}
+        </div>
+      )
+    }
+    <div class="mt-8">
+      <CvLinks locale={locale} includeEs />
+    </div>
+
+    <section class="mt-16">
+      <Heading level={2} rule>{t.about.education}</Heading>
+      <ul class="mt-6 space-y-4">
+        {
+          education.map((item) => {
+            const logo = orgLogo(item.logo);
+            return (
+              <li>
+                <Card>
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <p class="text-lg">{item.degree}</p>
+                      <p class="text-muted">
+                        {item.periodStart} – {item.periodEnd}
+                      </p>
+                      <ul class="mt-2">
+                        {item.details.map((detail) => (
+                          <li>{detail}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span>{item.institution}</span>
+                      {logo && (
+                        <Image
+                          src={logo}
+                          alt={item.institution}
+                          width={48}
+                          height={48}
+                          class="size-12 object-contain"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section class="mt-16">
+      <Heading level={2} rule>{t.about.experience}</Heading>
+      <ul class="mt-6 space-y-4">
+        {
+          experience.map((item) => {
+            const logo = orgLogo(item.logo);
+            return (
+              <li>
+                <Card>
+                  <div class="flex items-start justify-between gap-4">
+                    <p class="text-lg">{item.title}</p>
+                    <div class="flex items-center gap-2">
+                      <span>{item.company}</span>
+                      {logo && (
+                        <Image
+                          src={logo}
+                          alt={item.company}
+                          width={48}
+                          height={48}
+                          class="size-12 object-contain"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <p class="mt-2 text-muted">
+                    {item.periodStart} – {item.periodEnd} · {item.location}
+                  </p>
+                  {item.body && <p class="mt-3 font-light">{item.body}</p>}
+                </Card>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+
+    <section class="mt-16">
+      <Heading level={2} rule>{t.about.skills}</Heading>
+      <div class="mt-6 space-y-10">
+        {
+          categories.map((category) => {
+            const group = skills.filter((skill) => skill.category === category);
+            if (group.length === 0) return null;
+            return (
+              <div>
+                <h3 class="text-lg text-primary">{t.skills[category]}</h3>
+                <ul class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                  {group.map((skill) => {
+                    const icon = skillIcon(skill.icon);
+                    return (
+                      <li class="flex items-center gap-3">
+                        {icon && (
+                          <img
+                            src={icon}
+                            alt=""
+                            width={40}
+                            height={40}
+                            class="size-10"
+                          />
+                        )}
+                        <span>
+                          <span>{skill.title}</span>
+                          <span class="block text-sm text-muted">
+                            {skill.level}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+  </div>
+</PageLayout>

@@ -1,0 +1,52 @@
+---
+import { localePath } from "../../lib/locale";
+import { messagesFor } from "../../i18n/config";
+import type { Locale } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const pathname = Astro.url.pathname;
+
+const items = [
+  { href: localePath(locale, "/"), key: "home" as const },
+  { href: localePath(locale, "/about"), key: "about" as const },
+  { href: localePath(locale, "/projects"), key: "projects" as const },
+  { href: localePath(locale, "/contact"), key: "contact" as const },
+];
+
+function isCurrent(href: string): boolean {
+  if (href === localePath(locale, "/")) {
+    return pathname === href;
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<details>
+  <summary
+    class="cursor-pointer rounded-md border border-line px-3 py-2 min-h-11"
+  >
+    {t.nav.menu}
+  </summary>
+  <ul
+    class="mt-2 flex flex-col gap-2 rounded-md border border-line bg-elevated p-3"
+  >
+    {
+      items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="block py-1 no-underline"
+            aria-current={isCurrent(item.href) ? "page" : undefined}
+          >
+            {t.nav[item.key]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>

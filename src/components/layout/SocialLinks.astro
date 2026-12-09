@@ -1,0 +1,38 @@
+---
+import { site } from "../../lib/site";
+import { messagesFor } from "../../i18n/config";
+import type { Locale, SocialId } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+  variant?: "home" | "contact";
+}
+
+const { locale, variant = "contact" } = Astro.props;
+const t = messagesFor(locale);
+const ids: SocialId[] =
+  variant === "home"
+    ? ["linkedin", "github", "instagram"]
+    : ["linkedin", "github", "researchgate", "instagram"];
+const labels: Record<SocialId, string> = {
+  linkedin: "LinkedIn",
+  github: "GitHub",
+  researchgate: "ResearchGate",
+  instagram: "Instagram",
+};
+const links = site.socials.filter((item) => ids.includes(item.id));
+---
+
+<nav aria-label={t.home.socialLabel}>
+  <ul class="flex flex-wrap gap-4">
+    {
+      links.map((item) => (
+        <li>
+          <a href={item.href} rel="noopener noreferrer">
+            {labels[item.id]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

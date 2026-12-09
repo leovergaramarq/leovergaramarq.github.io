@@ -1,0 +1,67 @@
+---
+import type { Locale } from "../../lib/types";
+import { messagesFor } from "../../i18n/config";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+const nextThemeLabel = t.theme.toLight;
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="rounded-full border border-line bg-elevated p-2 min-h-11 min-w-11"
+  aria-label={nextThemeLabel}
+  data-label-light={t.theme.toLight}
+  data-label-dark={t.theme.toDark}
+>
+  <span class="theme-icon-moon hidden text-lg" aria-hidden="true">☾</span>
+  <span class="theme-icon-sun text-lg" aria-hidden="true">☀</span>
+</button>
+
+<script is:inline>
+  (function () {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") === "light"
+        ? "light"
+        : "dark";
+    }
+
+    function sync() {
+      const theme = currentTheme();
+      const next = theme === "dark" ? "light" : "dark";
+      button.setAttribute(
+        "aria-label",
+        next === "light"
+          ? button.getAttribute("data-label-light")
+          : button.getAttribute("data-label-dark"),
+      );
+      button
+        .querySelector(".theme-icon-sun")
+        .classList.toggle("hidden", theme !== "dark");
+      button
+        .querySelector(".theme-icon-moon")
+        .classList.toggle("hidden", theme !== "light");
+    }
+
+    button.addEventListener("click", function () {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* private mode */
+      }
+      sync();
+    });
+
+    sync();
+  })();
+</script>

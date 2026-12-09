@@ -1,0 +1,41 @@
+---
+import type { Locale } from "../../lib/types";
+import { messagesFor } from "../../i18n/config";
+import { localePath } from "../../lib/locale";
+import { site } from "../../lib/site";
+import SiteNav from "../navigation/SiteNav.astro";
+import MobileNav from "../navigation/MobileNav.astro";
+import LocaleSwitch from "../navigation/LocaleSwitch.astro";
+import ThemeToggle from "../navigation/ThemeToggle.astro";
+import Container from "../ui/Container.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = messagesFor(locale);
+---
+
+<header class="border-b border-line bg-elevated">
+  <Container
+    class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4"
+  >
+    <a
+      href={localePath(locale, "/")}
+      class="min-w-0 font-display text-lg no-underline sm:text-xl"
+    >
+      {site.name}
+    </a>
+    <nav class="hidden md:block" aria-label={t.nav.primary}>
+      <SiteNav locale={locale} />
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <nav class="md:hidden" aria-label={t.nav.primary}>
+        <MobileNav locale={locale} />
+      </nav>
+      <LocaleSwitch locale={locale} />
+      <ThemeToggle locale={locale} />
+    </div>
+  </Container>
+</header>

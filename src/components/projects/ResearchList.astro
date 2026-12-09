@@ -1,0 +1,48 @@
+---
+import { messagesFor } from "../../i18n/config";
+import type { Locale, ResearchEntry } from "../../lib/types";
+import Heading from "../ui/Heading.astro";
+
+interface Props {
+  items: ResearchEntry[];
+  locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+const t = messagesFor(locale);
+
+function authorLine(authors: string[]): string {
+  if (authors.length <= 1) return authors.join("");
+  return `${authors.slice(0, -1).join(", ")} & ${authors.at(-1)}`;
+}
+---
+
+<section class="mt-16">
+  <Heading level={2} rule>{t.projects.researchHeading}</Heading>
+  <ol class="mt-6 space-y-6">
+    {
+      items.map((item, index) => (
+        <li>
+          <p>
+            <span class="mr-2 text-muted">[{index + 1}]</span>
+            <span>{authorLine(item.authors)}</span>
+            <span> ({item.date}). </span>
+            <cite class="not-italic italic">{item.title}.</cite>
+            <span>
+              {" "}
+              {t.research.availableAt}:
+              <a
+                href={item.url}
+                rel="noopener noreferrer"
+                class="break-all text-primary underline"
+              >
+                {item.url}
+              </a>{" "}
+              {t.research.inLanguage} {item.lang}.
+            </span>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

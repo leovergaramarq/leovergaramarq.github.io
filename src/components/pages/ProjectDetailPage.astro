@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import Badge from "../ui/Badge.astro";
+import { messagesFor } from "../../i18n/config";
+import { localePath } from "../../lib/locale";
+import { getLocalizedEntry } from "../../lib/content";
+import { loadProjects } from "../../lib/collections";
+import { projectJsonLd } from "../../lib/jsonld";
+import { site } from "../../lib/site";
+import type { Locale } from "../../lib/types";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const t = messagesFor(locale);
+const project = getLocalizedEntry(await loadProjects(), slug, locale);
+
+if (!project || project.draft) {
+  throw new Error(`Project not found: ${slug}`);
+}
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "../../assets/images/projects/*",
+  { eager: true },
+);
+const image = Object.entries(images).find(([path]) =>
+  path.endsWith(`/${project.image}`),
+)?.[1].default;
+const canonicalPath = localePath(locale, `/projects/${project.slug}`);
+---
+
+<ProjectLayout
+  locale={locale}
+  title={`${project.title} | Leonardo Vergara`}
+  description={project.description}
+  canonicalPath={canonicalPath}
+  extraJsonLd={projectJsonLd({
+    name: project.title,
+    description: project.description,
+    url: `${site.url}${canonicalPath}`,
+    repoUrl: project.repoUrl,
+  })}
+>
+  <div class="py-12">
+    <p class="text-sm">
+      <a href={localePath(locale, "/projects")}>{t.projects.title}</a>
+    </p>
+    <h1
+      class="mt-4 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.5rem)] text-primary"
+    >
+      {project.title}
+    </h1>
+    <p class="mt-2 text-muted">{project.authorship}</p>
+    {
+      project.locale !== locale && (
+        <p class="mt-4 text-sm text-muted">{t.fallback.contentInEnglish}</p>
+      )
+    }
+    {
+      image && (
+        <Image
+          src={image}
+          alt=""
+          width={1200}
+          height={675}
+          class="mt-8 h-auto w-full rounded-md"
+          widths={[600, 900, 1200]}
+          sizes="(min-width: 1024px) 960px, 100vw"
+        />
+      )
+    }
+    <p class="mt-6 text-lg font-light">{project.description}</p>
+    <ul class="mt-4 flex flex-wrap gap-2">
+      {
+        project.tags.map((tag) => (
+          <li>
+            <Badge>{tag}</Badge>
+          </li>
+        ))
+      }
+    </ul>
+    <ul class="mt-6 flex flex-wrap gap-4">
+      {
+        project.websiteUrl && (
+          <li>
+            <a href={project.websiteUrl} rel="noopener noreferrer">
+              {t.projects.website}
+            </a>
+          </li>
+        )
+      }
+      {
+        project.repoUrl && (
+          <li>
+            <a href={project.repoUrl} rel="noopener noreferrer">
+              {t.projects.source}
+            </a>
+          </li>
+        )
+      }
+      {
+        project.projectUrl && (
+          <li>
+            <a href={project.projectUrl} rel="noopener noreferrer">
+              {t.projects.projectLink}
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</ProjectLayout>

@@ -1,0 +1,32 @@
+---
+import { site } from "../../lib/site";
+import { messagesFor } from "../../i18n/config";
+import type { Locale } from "../../lib/types";
+
+interface Props {
+  locale: Locale;
+  includeEs?: boolean;
+}
+
+const { locale, includeEs = false } = Astro.props;
+const t = messagesFor(locale);
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  <a
+    class="inline-flex rounded-lg bg-cta px-6 py-2.5 font-medium text-on-cta no-underline"
+    href={site.cv.en}
+  >
+    {t.cv.download} ({t.cv.en})
+  </a>
+  {
+    includeEs && (
+      <a
+        class="inline-flex rounded-lg border border-line px-6 py-2.5 font-medium no-underline"
+        href={site.cv.es}
+      >
+        {t.cv.download} ({t.cv.es})
+      </a>
+    )
+  }
+</div>
