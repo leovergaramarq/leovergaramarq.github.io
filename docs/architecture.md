@@ -82,7 +82,7 @@ Output: **static** (`output: 'static'`). No adapter.
 Create directories when a phase needs them. Do not pre-create empty abstraction folders.
 
 ```text
-leovergaramarq-v2/
+leovergaramarq/
 ├── public/
 │   ├── cv/
 │   │   ├── leonardo-vergara.en.pdf
